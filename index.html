@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automate the Busywork | AI Automation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #241B3A;
+    --bg-alt: #2E2250;
+    --card: #362A5E;
+    --text: #EDEAE3;
+    --text-muted: #A79BC7;
+    --accent-copper: #E8A33D;
+    --accent-teal: #4FD1C5;
+    --border: #473A70;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-teal);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent-teal);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(18, 24, 31, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav .wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .site-header {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: var(--text);
+    text-align: left;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .logo { display: none; }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .hamburger span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: var(--text);
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 32px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  nav ul a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+  }
+  nav ul a:hover, nav ul a:focus-visible { color: var(--text); }
+
+  /* Hero */
+  .hero {
+    padding: 100px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #bgCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero .eyebrow { margin-bottom: 20px; }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    max-width: 760px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent-copper);
+  }
+
+  .hero p.lead {
+    max-width: 560px;
+    color: var(--text-muted);
+    font-size: 1.15rem;
+    margin-bottom: 36px;
+  }
+
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, background 0.2s ease;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
+
+  .btn-primary {
+    background: var(--accent-copper);
+    color: #1A1206;
+  }
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  /* Signature: automation loom */
+  .loom-section { padding: 60px 0 100px; }
+
+  /* Decorative flying birds — fixed, ambient, non-interactive */
+  .bird-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+  }
+
+  .bird {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    opacity: 0.85;
+    animation: fly linear infinite;
+    will-change: transform;
+  }
+
+  .bird svg { width: 100%; height: 100%; display: block; }
+
+  .bird .wing {
+    transform-origin: 50% 50%;
+    animation: flap 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes fly {
+    from { transform: translateX(-10vw); }
+    to   { transform: translateX(110vw); }
+  }
+
+  @keyframes flap {
+    from { transform: scaleY(1); }
+    to   { transform: scaleY(0.35); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bird-layer { display: none; }
+  }
+
+  /* Game — floating panel, top-right */
+  .game-launcher {
+    position: fixed;
+    top: 84px;
+    right: 24px;
+    z-index: 199;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--accent-copper);
+    color: #1A1206;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .game-launcher.hidden { display: none; }
+
+  .game-panel {
+    position: fixed;
+    top: 84px;
+    right: 24px;
+    width: min(380px, 90vw);
+    z-index: 200;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .game-panel.hidden { display: none; }
+
+  .game-panel.fullscreen {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .game-panel.fullscreen #gameCanvas {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .game-hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .game-hud span { color: var(--accent-teal); }
+  .game-hud .spacer { flex: 1; }
+
+  .game-btn {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .game-btn:hover { border-color: var(--accent-teal); }
+  .game-btn.exit-btn:hover { border-color: var(--accent-copper); }
+
+  #gameCanvas {
+    width: 100%;
+    aspect-ratio: 800 / 320;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+    cursor: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KICA8ZyBzdHJva2U9IiMwQjBFMTIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cmVjdCB4PSIyIiB5PSIxNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQiIHJ4PSIxIiBmaWxsPSIjMkIyRjM2Ii8+CiAgICA8cmVjdCB4PSIxNyIgeT0iMTUiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIGZpbGw9IiMzQTNGNDciLz4KICAgIDxwYXRoIGQ9Ik00IDE4IEw0IDI2IEw4IDI2IEw5IDE4IFoiIGZpbGw9IiMyQjJGMzYiLz4KICAgIDxyZWN0IHg9IjciIHk9IjEyIiB3aWR0aD0iNiIgaGVpZ2h0PSIzIiBmaWxsPSIjM0EzRjQ3Ii8+CiAgICA8cGF0aCBkPSJNMTMgMTIgTDEzIDkgTDE3IDkgTDE3IDE0IEwxMyAxNCBaIiBmaWxsPSIjMkIyRjM2Ii8+CiAgICA8Y2lyY2xlIGN4PSI2IiBjeT0iMTciIHI9IjAuOCIgZmlsbD0iI0Q5NDYzQiIgc3Ryb2tlPSJub25lIi8+CiAgPC9nPgo8L3N2Zz4K') 6 16, crosshair;
+  }
+
+  .game-hint {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .game-pause-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 12, 30, 0.55);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    border-radius: 10px;
+  }
+  .game-canvas-wrap { position: relative; }
+
+  .loom-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+  }
+
+  .loom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .loom-header h3 { font-size: 1.4rem; }
+
+  .toggle-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .toggle-switch .state-label { color: var(--text-muted); transition: color 0.2s ease; }
+  .toggle-switch .state-label.active { color: var(--accent-teal); }
+
+  .switch {
+    width: 52px;
+    height: 28px;
+    background: #0E1319;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-copper);
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1), background 0.35s ease;
+  }
+  .switch.on .knob {
+    transform: translateX(24px);
+    background: var(--accent-teal);
+  }
+
+  .loom-stage {
+    position: relative;
+    height: 180px;
+  }
+
+  .loom-track {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--border);
+    transform: translateY(-50%);
+  }
+
+  .loom-track .flow-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, transparent, var(--accent-teal), transparent);
+    background-size: 200% 100%;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1) 0.15s;
+  }
+  .loom-stage.on .flow-line {
+    width: 100%;
+    animation: flow 2.2s linear infinite;
+  }
+  @keyframes flow {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .loom-node {
+    position: absolute;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--bg-alt);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    transform: translate(-50%, -50%) scale(1);
+    transition: all 0.55s cubic-bezier(.4,0,.2,1);
+  }
+
+  .loom-node .tag {
+    position: absolute;
+    top: 58px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-align: center;
+    width: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* manual (off) positions: scattered, jittered vertically */
+  .loom-node[data-i="0"] { left: 6%;  top: 35%; }
+  .loom-node[data-i="1"] { left: 24%; top: 68%; }
+  .loom-node[data-i="2"] { left: 42%; top: 28%; }
+  .loom-node[data-i="3"] { left: 60%; top: 72%; }
+  .loom-node[data-i="4"] { left: 78%; top: 40%; }
+  .loom-node[data-i="5"] { left: 94%; top: 60%; }
+
+  .loom-stage.on .loom-node {
+    top: 50%;
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+    background: #16333050;
+  }
+  .loom-stage.on .loom-node[data-i="0"] { left: 6%; }
+  .loom-stage.on .loom-node[data-i="1"] { left: 24.4%; }
+  .loom-stage.on .loom-node[data-i="2"] { left: 42.8%; }
+  .loom-stage.on .loom-node[data-i="3"] { left: 61.2%; }
+  .loom-stage.on .loom-node[data-i="4"] { left: 79.6%; }
+  .loom-stage.on .loom-node[data-i="5"] { left: 94%; }
+
+  .loom-footnote {
+    margin-top: 28px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .loom-footnote strong { color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  /* Services */
+  .services { padding: 40px 0 100px; }
+  .section-head { max-width: 600px; margin-bottom: 48px; }
+  .section-head .eyebrow { margin-bottom: 16px; }
+  .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.4rem); }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .service-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .service-card:hover { border-color: var(--accent-copper); transform: translateY(-3px); }
+
+  .service-card .icon {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-copper);
+    font-size: 0.8rem;
+    margin-bottom: 16px;
+  }
+
+  .service-card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+  .service-card p { color: var(--text-muted); font-size: 0.92rem; }
+
+  /* ROI Calculator */
+  .roi { padding: 40px 0 100px; }
+
+  .roi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+
+  .roi-inputs label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .roi-inputs .field { margin-bottom: 26px; }
+
+  .roi-inputs input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-teal);
+  }
+
+  .roi-inputs .value-display {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-teal);
+    font-size: 1.1rem;
+    margin-top: 6px;
+  }
+
+  .roi-output {
+    background: var(--bg-alt);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .roi-output .metric { margin-bottom: 22px; }
+  .roi-output .metric:last-child { margin-bottom: 0; }
+  .roi-output .metric .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .roi-output .metric .num {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    color: var(--accent-copper);
+  }
+
+  /* FAQ */
+  .faq { padding: 40px 0 100px; }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item:first-child { border-top: 1px solid var(--border); }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    text-align: left;
+    padding: 22px 4px;
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .faq-q:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
+
+  .faq-q .plus {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-copper);
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .faq-item.open .faq-q .plus { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .faq-a p {
+    color: var(--text-muted);
+    padding: 0 4px 22px;
+    max-width: 640px;
+  }
+
+  /* Contact */
+  .contact { padding: 40px 0 120px; }
+  .contact-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .contact-card h2 { font-size: 1.8rem; margin-bottom: 14px; }
+  .contact-card p { color: var(--text-muted); }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .contact-link svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .contact-link:hover {
+    border-color: var(--accent-teal);
+    transform: translateX(4px);
+  }
+
+  .contact-link:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .site-header { font-size: 1.15rem; }
+
+    .hamburger { display: flex; }
+
+    nav ul {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-left: 0;
+      flex-direction: column;
+      gap: 0;
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+    }
+    nav ul.open { display: flex; }
+    nav ul li { width: 100%; }
+    nav ul a {
+      display: block;
+      padding: 14px 24px;
+      font-size: 1rem;
+    }
+
+    .hero { padding: 60px 0 56px; }
+    .hero-inner { text-align: left; }
+
+    .loom-card { padding: 24px; }
+    .loom-stage { height: 220px; }
+    .loom-header h3 { font-size: 1.15rem; }
+
+    .service-grid { grid-template-columns: 1fr; }
+    .roi-card, .contact-card { grid-template-columns: 1fr; }
+    .roi-card { padding: 28px 22px; }
+    .contact-card { padding: 32px 22px; }
+    .loom-node .tag { display: none; }
+
+    /* Floating game — reposition below nav, nearly full width, no fullscreen inset weirdness */
+    .game-launcher {
+      top: auto;
+      bottom: 20px;
+      right: 16px;
+      font-size: 0.8rem;
+      padding: 10px 14px;
+    }
+    .game-panel {
+      top: auto;
+      bottom: 20px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .game-hud { font-size: 0.75rem; gap: 8px; }
+    .game-btn { padding: 9px 10px; font-size: 0.8rem; }
+  }
+
+  @media (max-width: 420px) {
+    .site-header { font-size: 1rem; }
+    .hero h1 { font-size: 1.9rem; }
+    .hero p.lead { font-size: 1rem; }
+    .btn { padding: 12px 20px; font-size: 0.88rem; }
+    .contact-link { padding: 14px 16px; font-size: 0.85rem; }
+    .service-card { padding: 20px; }
+    .loom-card { padding: 18px; }
+    .loom-stage { height: 190px; }
+    .roi-card, .contact-card { padding: 24px 18px; }
+    .roi-output .metric .num { font-size: 1.6rem; }
+    .game-hud { gap: 6px; }
+    .game-btn { padding: 8px 8px; font-size: 0.72rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bird-layer" id="birdLayer"></div>
+
+<nav>
+  <div class="wrap">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="site-header">Ricky Siocon Portfolio</div>
+    <ul id="navLinks">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#roi">ROI</a></li>
+      <li><a href="#" id="navPlayLink">Play</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="bgCanvas"></canvas>
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <h1>Stop doing the work <em>the software</em> should be doing.</h1>
+      <p class="lead">We rebuild the repetitive parts of your business — data entry, follow-ups, reporting, routing — into automated systems that run themselves, quietly, in the background.</p>
+      <div class="cta-row">
+        <a href="#contact" class="btn btn-primary">Book a free audit</a>
+        <a href="#roi" class="btn btn-secondary">See your time savings</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="loom-section">
+  <div class="wrap">
+    <div class="loom-card">
+      <div class="loom-header">
+        <h3>What automation actually looks like</h3>
+        <div class="toggle-switch">
+          <span class="state-label active" id="labelManual">Manual</span>
+          <div class="switch" id="loomSwitch" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle between manual and automated workflow view">
+            <div class="knob"></div>
+          </div>
+          <span class="state-label" id="labelAuto">Automated</span>
+        </div>
+      </div>
+      <div class="loom-stage" id="loomStage">
+        <div class="loom-track"><div class="flow-line"></div></div>
+        <div class="loom-node" data-i="0">Inbox<div class="tag">New request comes in</div></div>
+        <div class="loom-node" data-i="1">Copy<div class="tag">Re-typed into a sheet</div></div>
+        <div class="loom-node" data-i="2">Check<div class="tag">Manually verified</div></div>
+        <div class="loom-node" data-i="3">Route<div class="tag">Emailed to the right person</div></div>
+        <div class="loom-node" data-i="4">Log<div class="tag">Logged in the CRM</div></div>
+        <div class="loom-node" data-i="5">Reply<div class="tag">Confirmation sent</div></div>
+      </div>
+      <div class="loom-footnote">
+        <strong id="loomTime">~38 min</strong> <span>of hands-on time per request, six handoffs, six chances to drop it — until it's one continuous flow.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button class="game-launcher" id="gameLauncher">🎯 Play a game</button>
+
+<div class="game-panel hidden" id="gamePanel">
+  <div class="game-hud">
+    <span>Score: <span id="gameScore">0</span></span>
+    <span>Time: <span id="gameTime">20</span>s</span>
+    <div class="spacer"></div>
+    <button class="game-btn" id="gameStartBtn" title="Start / Restart">▶ Start</button>
+    <button class="game-btn" id="gamePauseBtn" title="Pause / Resume">⏸ Pause</button>
+    <button class="game-btn" id="gameFullscreenBtn" title="Fullscreen">⛶</button>
+    <button class="game-btn exit-btn" id="gameExitBtn" title="Exit game">✕</button>
+  </div>
+  <div class="game-canvas-wrap">
+    <canvas id="gameCanvas" width="400" height="160"></canvas>
+    <div class="game-pause-overlay" id="gamePauseOverlay" style="display:none;">Paused</div>
+  </div>
+  <p class="game-hint">Click the birds before they fly off the edge. Faster birds are worth more.</p>
+</div>
+
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What we build</div>
+      <h2>Automation that fits how your business already runs</h2>
+    </div>
+    <div class="service-grid">
+      <div class="service-card">
+        <div class="icon">[ workflow ]</div>
+        <h3>Process automation</h3>
+        <p>Connect the tools you already use — forms, sheets, inboxes, CRMs — so information moves between them without anyone copy-pasting.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">[ extract ]</div>
+        <h3>Data extraction</h3>
+        <p>Pull structured data out of invoices, receipts, PDFs, and emails automatically, instead of someone typing it into a spreadsheet.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">[ respond ]</div>
+        <h3>Conversational agents</h3>
+        <p>Handle common customer questions, bookings, and follow-ups with an assistant trained on your actual policies and tone.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">[ report ]</div>
+        <h3>Reporting</h3>
+        <p>Turn scattered numbers into a daily or weekly summary that lands in your inbox — no dashboard login required.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">[ route ]</div>
+        <h3>Lead & task routing</h3>
+        <p>Get new leads, tickets, or requests to the right person automatically, ranked by urgency instead of arrival order.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">[ monitor ]</div>
+        <h3>Monitoring & alerts</h3>
+        <p>Catch problems — a missed payment, a stalled order, a bad review — the moment they happen, not a week later.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roi" id="roi">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Estimate</div>
+      <h2>What is this manual task actually costing you?</h2>
+    </div>
+    <div class="roi-card">
+      <div class="roi-inputs">
+        <div class="field">
+          <label for="hoursInput">Hours spent per week</label>
+          <input type="range" id="hoursInput" min="1" max="40" value="8">
+          <div class="value-display" id="hoursValue">8 hrs / week</div>
+        </div>
+        <div class="field">
+          <label for="rateInput">Cost per hour (your time or staff time)</label>
+          <input type="range" id="rateInput" min="10" max="100" value="25" step="5">
+          <div class="value-display" id="rateValue">$25 / hr</div>
+        </div>
+        <div class="field">
+          <label for="autoInput">Expected reduction after automation</label>
+          <input type="range" id="autoInput" min="30" max="90" value="70" step="5">
+          <div class="value-display" id="autoValue">70%</div>
+        </div>
+      </div>
+      <div class="roi-output">
+        <div class="metric">
+          <div class="label">Hours saved / month</div>
+          <div class="num" id="outHours">22 hrs</div>
+        </div>
+        <div class="metric">
+          <div class="label">Cost saved / month</div>
+          <div class="num" id="outCost">$560</div>
+        </div>
+        <div class="metric">
+          <div class="label">Cost saved / year</div>
+          <div class="num" id="outYear">$6,720</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Questions</div>
+      <h2>Before you reach out</h2>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q"><span>Do I need any technical skill to work with you?</span><span class="plus">+</span></button>
+      <div class="faq-a"><p>No. You describe the task that's eating your time, we handle the build. You get something that runs on its own — no code for you to maintain.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q"><span>How long does a typical project take?</span><span class="plus">+</span></button>
+      <div class="faq-a"><p>Most single-workflow automations go from audit to live in one to three weeks, depending on how many tools need to be connected.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q"><span>What if my tools change later?</span><span class="plus">+</span></button>
+      <div class="faq-a"><p>Automations are built to be edited, not thrown away. Swapping a connected tool is a reconfiguration, not a rebuild from scratch.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q"><span>Is my data safe?</span><span class="plus">+</span></button>
+      <div class="faq-a"><p>Automations run inside your existing accounts and permissions. We don't store your customer data on separate servers unless you ask us to.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact-card">
+      <div>
+        <h2>Tell us what's eating your week.</h2>
+        <p>One conversation is usually enough to spot the first thing worth automating. No obligation, no sales script.</p>
+      </div>
+      <div class="contact-links">
+        <a class="contact-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=sioconricky@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Compose an email to sioconricky@gmail.com in Gmail">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="4" width="20" height="16" rx="2" stroke="#E8A33D" stroke-width="1.6"/>
+            <path d="M3 6.5L12 13L21 6.5" stroke="#E8A33D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>sioconricky@gmail.com</span>
+        </a>
+        <a class="contact-link" href="https://www.linkedin.com/in/ricky-siocon-82552228b/" target="_blank" rel="noopener noreferrer" aria-label="View LinkedIn profile">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="20" height="20" rx="3" fill="#0A66C2"/>
+            <path d="M7.2 9.6H4.6V19H7.2V9.6Z" fill="white"/>
+            <path d="M5.9 8.3C6.77 8.3 7.47 7.6 7.47 6.73C7.47 5.86 6.77 5.15 5.9 5.15C5.03 5.15 4.33 5.86 4.33 6.73C4.33 7.6 5.03 8.3 5.9 8.3Z" fill="white"/>
+            <path d="M9.4 9.6H11.87V10.77H11.9C12.24 10.11 13.08 9.4 14.34 9.4C17.02 9.4 17.5 11.17 17.5 13.46V19H14.93V13.98C14.93 12.86 14.9 11.42 13.36 11.42C11.8 11.42 11.57 12.64 11.57 13.9V19H9.4V9.6Z" fill="white"/>
+          </svg>
+          <span>LinkedIn Profile</span>
+        </a>
+        <a class="contact-link" href="tel:09705468202" aria-label="Call 0970 546 8202">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 3.5C5.5 3.5 8 3 8.5 5.5C8.9 7.5 7.5 8 7.5 9C7.5 11 13 16.5 15 16.5C16 16.5 16.5 15.1 18.5 15.5C21 16 20.5 18.5 20.5 18.5C20.2 20.5 18.3 20.9 17 20.5C11.5 18.8 5.2 12.5 3.5 7C3.1 5.7 3.5 3.8 5.5 3.5Z" stroke="#4FD1C5" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span>0970 546 8202 (PH)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+    <span>&copy; 2026 Ricky Siocon</span>
+  </div>
+</footer>
+
+<script>
+  // Loom toggle
+  const loomSwitch = document.getElementById('loomSwitch');
+  const loomStage = document.getElementById('loomStage');
+  const labelManual = document.getElementById('labelManual');
+  const labelAuto = document.getElementById('labelAuto');
+  const loomTime = document.getElementById('loomTime');
+  let isOn = false;
+
+  function setLoom(on) {
+    isOn = on;
+    loomSwitch.classList.toggle('on', on);
+    loomStage.classList.toggle('on', on);
+    loomSwitch.setAttribute('aria-pressed', on);
+    labelManual.classList.toggle('active', !on);
+    labelAuto.classList.toggle('active', on);
+    loomTime.textContent = on ? '~4 min' : '~38 min';
+  }
+
+  loomSwitch.addEventListener('click', () => setLoom(!isOn));
+  loomSwitch.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setLoom(!isOn);
+    }
+  });
+
+  // ROI calculator
+  const hoursInput = document.getElementById('hoursInput');
+  const rateInput = document.getElementById('rateInput');
+  const autoInput = document.getElementById('autoInput');
+  const hoursValue = document.getElementById('hoursValue');
+  const rateValue = document.getElementById('rateValue');
+  const autoValue = document.getElementById('autoValue');
+  const outHours = document.getElementById('outHours');
+  const outCost = document.getElementById('outCost');
+  const outYear = document.getElementById('outYear');
+
+  function formatMoney(n) {
+    return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function updateRoi() {
+    const hours = parseFloat(hoursInput.value);
+    const rate = parseFloat(rateInput.value);
+    const autoPct = parseFloat(autoInput.value) / 100;
+
+    hoursValue.textContent = `${hours} hrs / week`;
+    rateValue.textContent = `$${rate} / hr`;
+    autoValue.textContent = `${autoInput.value}%`;
+
+    const weeklyHoursSaved = hours * autoPct;
+    const monthlyHoursSaved = weeklyHoursSaved * 4.33;
+    const monthlyCostSaved = monthlyHoursSaved * rate;
+    const yearlyCostSaved = monthlyCostSaved * 12;
+
+    outHours.textContent = `${Math.round(monthlyHoursSaved)} hrs`;
+    outCost.textContent = formatMoney(Math.round(monthlyCostSaved));
+    outYear.textContent = formatMoney(Math.round(yearlyCostSaved));
+  }
+
+  [hoursInput, rateInput, autoInput].forEach(el => el.addEventListener('input', updateRoi));
+  updateRoi();
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(open => {
+        if (open !== item) {
+          open.classList.remove('open');
+          open.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      item.classList.toggle('open', !isOpen);
+      a.style.maxHeight = !isOpen ? a.scrollHeight + 'px' : null;
+    });
+  });
+
+  // Mobile nav toggle
+  (function () {
+    const btn = document.getElementById('hamburgerBtn');
+    const links = document.getElementById('navLinks');
+    if (!btn || !links) return;
+
+    btn.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+    });
+
+    links.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        links.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  })();
+
+  // Ambient particle network in hero background — represents connected automated steps
+  (function () {
+    const canvas = document.getElementById('bgCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const hero = document.querySelector('.hero');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let particles = [];
+    let mouse = { x: null, y: null };
+    let width, height;
+
+    function resize() {
+      width = canvas.width = hero.offsetWidth;
+      height = canvas.height = hero.offsetHeight;
+      const count = Math.min(60, Math.floor((width * height) / 18000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.6 + 1
+      }));
+    }
+
+    function step() {
+      ctx.clearRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // gentle drift away from cursor
+        if (mouse.x !== null) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            p.x += (dx / dist) * 0.6;
+            p.y += (dy / dist) * 0.6;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(79, 209, 197, 0.55)';
+        ctx.fill();
+      });
+
+      // connective lines between nearby nodes — echoes the "loom" concept above
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(232, 163, 61, ${0.18 * (1 - dist / 130)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (!reduceMotion) requestAnimationFrame(step);
+    }
+
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    hero.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+    window.addEventListener('resize', resize);
+    resize();
+    step(); // draw at least one frame even if motion is reduced
+  })();
+
+  // Subtle 3D tilt on service cards — follows the cursor, resets on leave
+  (function () {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.style.transformStyle = 'preserve-3d';
+      card.style.willChange = 'transform';
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(600px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  })();
+
+  // Ambient red birds drifting across the whole page
+  (function () {
+    const layer = document.getElementById('birdLayer');
+    if (!layer) return;
+
+    const birdSVG = `
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <g class="wing">
+          <path d="M20 20 C10 10, 2 12, 0 6 C6 16, 12 18, 20 20 Z" fill="#D9463B"/>
+          <path d="M20 20 C30 10, 38 12, 40 6 C34 16, 28 18, 20 20 Z" fill="#D9463B"/>
+        </g>
+        <ellipse cx="20" cy="20" rx="6" ry="4" fill="#C43A30"/>
+      </svg>`;
+
+    function spawnBird() {
+      const bird = document.createElement('div');
+      bird.className = 'bird';
+      bird.innerHTML = birdSVG;
+      const top = Math.random() * 80 + 5; // vh
+      const duration = Math.random() * 10 + 10; // seconds
+      const size = Math.random() * 20 + 26; // px
+      bird.style.top = `${top}vh`;
+      bird.style.width = `${size}px`;
+      bird.style.height = `${size}px`;
+      bird.style.animationDuration = `${duration}s`;
+      layer.appendChild(bird);
+      setTimeout(() => bird.remove(), duration * 1000 + 200);
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      spawnBird();
+      setInterval(spawnBird, 3500);
+    }
+  })();
+
+  // Catch the Bird — click game (floating panel version)
+  (function () {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('gameScore');
+    const timeEl = document.getElementById('gameTime');
+    const startBtn = document.getElementById('gameStartBtn');
+    const pauseBtn = document.getElementById('gamePauseBtn');
+    const exitBtn = document.getElementById('gameExitBtn');
+    const fullscreenBtn = document.getElementById('gameFullscreenBtn');
+    const pauseOverlay = document.getElementById('gamePauseOverlay');
+    const panel = document.getElementById('gamePanel');
+    const launcher = document.getElementById('gameLauncher');
+    const navPlayLink = document.getElementById('navPlayLink');
+
+    let birds = [];
+    let score = 0;
+    let timeLeft = 20;
+    let running = false;
+    let paused = false;
+    let spawnTimer = null;
+    let countdownTimer = null;
+    let rafId = null;
+
+    function resizeCanvas() {
+      const ratio = 800 / 320;
+      const displayWidth = canvas.clientWidth;
+      canvas.width = displayWidth;
+      canvas.height = displayWidth / ratio;
+    }
+
+    function drawBird(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      if (b.vx < 0) ctx.scale(-1, 1);
+      const flap = Math.sin(b.t * 12) * 0.5 + 0.5;
+      ctx.fillStyle = '#D9463B';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.size * 0.5, b.size * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(-b.size * 0.05, 0);
+      ctx.scale(1, 0.4 + flap * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-b.size * 0.5, -b.size * 0.55, -b.size * 0.9, -b.size * 0.05);
+      ctx.quadraticCurveTo(-b.size * 0.4, -b.size * 0.05, 0, b.size * 0.05);
+      ctx.closePath();
+      ctx.fillStyle = '#C43A30';
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(b.size * 0.45, -b.size * 0.05);
+      ctx.lineTo(b.size * 0.65, 0);
+      ctx.lineTo(b.size * 0.45, b.size * 0.08);
+      ctx.closePath();
+      ctx.fillStyle = '#F2A33D';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function spawnBird() {
+      const fromLeft = Math.random() < 0.5;
+      const size = Math.random() * 16 + 20;
+      const speed = Math.random() * 2.2 + 1.6;
+      birds.push({
+        x: fromLeft ? -size : canvas.width + size,
+        y: Math.random() * (canvas.height - 40) + 20,
+        vx: fromLeft ? speed : -speed,
+        size,
+        t: Math.random() * 10,
+        points: Math.round(speed * 3)
+      });
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      birds.forEach(b => {
+        b.x += b.vx;
+        b.t += 0.15;
+        drawBird(b);
+      });
+      birds = birds.filter(b => b.x > -80 && b.x < canvas.width + 80);
+      if (running && !paused) rafId = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      if (!running || paused) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      for (let i = birds.length - 1; i >= 0; i--) {
+        const b = birds[i];
+        const dx = clickX - b.x;
+        const dy = clickY - b.y;
+        if (Math.sqrt(dx * dx + dy * dy) < b.size * 0.7) {
+          score += b.points;
+          scoreEl.textContent = score;
+          birds.splice(i, 1);
+          break;
+        }
+      }
+    });
+
+    function startGame() {
+      resizeCanvas();
+      birds = [];
+      score = 0;
+      timeLeft = 20;
+      scoreEl.textContent = '0';
+      timeEl.textContent = timeLeft;
+      running = true;
+      paused = false;
+      pauseOverlay.style.display = 'none';
+      pauseBtn.textContent = '⏸ Pause';
+      startBtn.textContent = '↻ Restart';
+
+      clearInterval(spawnTimer);
+      clearInterval(countdownTimer);
+      cancelAnimationFrame(rafId);
+
+      spawnTimer = setInterval(spawnBird, 700);
+      countdownTimer = setInterval(() => {
+        if (paused) return;
+        timeLeft -= 1;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+
+      spawnBird();
+      loop();
+    }
+
+    function togglePause() {
+      if (!running) return;
+      paused = !paused;
+      pauseOverlay.style.display = paused ? 'flex' : 'none';
+      pauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+      if (!paused) { cancelAnimationFrame(rafId); loop(); }
+    }
+
+    function endGame() {
+      running = false;
+      paused = false;
+      pauseOverlay.style.display = 'none';
+      clearInterval(spawnTimer);
+      clearInterval(countdownTimer);
+      cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#EDEAE3';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Time's up — score: ${score}`, canvas.width / 2, canvas.height / 2);
+    }
+
+    function stopGame() {
+      running = false;
+      paused = false;
+      clearInterval(spawnTimer);
+      clearInterval(countdownTimer);
+      cancelAnimationFrame(rafId);
+      birds = [];
+      pauseOverlay.style.display = 'none';
+      pauseBtn.textContent = '⏸ Pause';
+      startBtn.textContent = '▶ Start';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function openPanel() {
+      panel.classList.remove('hidden');
+      launcher.classList.add('hidden');
+      resizeCanvas();
+    }
+
+    function closePanel() {
+      stopGame();
+      if (panel.classList.contains('fullscreen') && document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+      panel.classList.remove('fullscreen');
+      panel.classList.add('hidden');
+      launcher.classList.remove('hidden');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        panel.requestFullscreen?.();
+        panel.classList.add('fullscreen');
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) panel.classList.remove('fullscreen');
+      resizeCanvas();
+    });
+
+    startBtn.addEventListener('click', startGame);
+    pauseBtn.addEventListener('click', togglePause);
+    exitBtn.addEventListener('click', closePanel);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    launcher.addEventListener('click', openPanel);
+    navPlayLink.addEventListener('click', (e) => { e.preventDefault(); openPanel(); });
+
+    window.addEventListener('resize', () => { if (!running || paused) resizeCanvas(); });
+    resizeCanvas();
+  })();
+</script>
+
+</body>
+</html>
